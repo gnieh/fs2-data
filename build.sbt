@@ -30,7 +30,7 @@ val diffsonVersion = "4.7.1"
 val literallyVersion = "1.2.0"
 val weaverVersion = "0.13.1"
 
-ThisBuild / tlBaseVersion := "1.14"
+ThisBuild / tlBaseVersion := "1.15"
 
 ThisBuild / organization := "org.gnieh"
 ThisBuild / organizationName := "fs2-data Project"
