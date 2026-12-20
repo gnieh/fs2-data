@@ -207,30 +207,13 @@ package object jsonpath {
         case Location.Pred(p) :: locations =>
           p match {
             case Predicate.Wildcard | Predicate.Range(0, None) =>
-              loop(locations,
-                   q + 1,
-                   acc.combine(
-                     Map(q -> List(PathMatcher.Range(0, Int.MaxValue).some -> (q + 1)),
-                         (q + 1) -> List(PathMatcher.Range(0, Int.MaxValue).some -> (q + 1)))))
+              loop(locations, q + 1, acc.combine(Map(q -> List(PathMatcher.Range(0, Int.MaxValue).some -> (q + 1)))))
             case Predicate.Index(idx) =>
-              loop(
-                locations,
-                q + 1,
-                acc.combine(
-                  Map(q -> List(PathMatcher.Range(0, idx - 1).some -> q, PathMatcher.Range(idx, idx).some -> (q + 1)))))
-            case Predicate.Range(low, None) =>
+              loop(locations, q + 1, acc.combine(Map(q -> List(PathMatcher.Range(idx, idx).some -> (q + 1)))))
+            case Predicate.Range(low, high) =>
               loop(locations,
                    q + 1,
-                   acc.combine(
-                     Map(q -> List(PathMatcher.Range(0, low - 1).some -> q,
-                                   PathMatcher.Range(low, Int.MaxValue).some -> (q + 1)))))
-            case Predicate.Range(low, Some(high)) =>
-              loop(
-                locations,
-                q + 1,
-                acc.combine(
-                  Map(
-                    q -> List(PathMatcher.Range(0, low - 1).some -> q, PathMatcher.Range(low, high).some -> (q + 1)))))
+                   acc.combine(Map(q -> List(PathMatcher.Range(low, high.getOrElse(Int.MaxValue)).some -> (q + 1)))))
           }
       }
     val (f, transitions) = loop(path.locations.toList, 0, Map.empty)

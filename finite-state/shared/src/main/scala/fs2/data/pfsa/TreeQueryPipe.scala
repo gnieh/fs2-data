@@ -62,6 +62,7 @@ private[data] abstract class TreeQueryPipe[F[_]: Concurrent, T, O <: T, Matcher,
                  depth: Int,
                  queues: List[(Int, Queue[F, Option[T]])],
                  resetting: Boolean,
+                 // contains the current DFA state to match against and previous resetting state for the current depth
                  q: NonEmptyList[(Int, Boolean)]): Pull[F, Stream[F, T], Unit] =
     if (idx >= chunk.size) {
       rest.pull.uncons.flatMap {
@@ -84,7 +85,7 @@ private[data] abstract class TreeQueryPipe[F[_]: Concurrent, T, O <: T, Matcher,
             maxNest + currentDepth.size,
             depth - 1,
             ancestors,
-            q.tail.headOption.fold(false)(_._2),
+            q.head._2,
             NonEmptyList.fromList(q.tail).getOrElse(NonEmptyList.one((dfa.init, false)))
           )
         case Open(tok) =>
