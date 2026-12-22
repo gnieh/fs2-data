@@ -62,6 +62,18 @@ object JsonPathSpec extends SimpleIOSuite {
            }"""
       .lift[IO]
 
+  val jsonWithNestedArray =
+    json"""{
+             "a": [
+               {"idx": 0, "accumulated": [0]},
+               {"idx": 1, "accumulated": [0, 1]},
+               {"idx": 2, "accumulated": [0, 1, 2]},
+               {"idx": 3, "accumulated": [0, 1, 2, 3]},
+               {"idx": 4, "accumulated": [0, 1, 2, 3, 4]}
+             ]
+           }"""
+      .lift[IO]
+
   test("array elements") {
     val path = jsonpath"$$.a[3]"
 
@@ -93,6 +105,152 @@ object JsonPathSpec extends SimpleIOSuite {
 
   }
 
+  test("array ranges (with nested array)") {
+    val path = jsonpath"$$.a[1:2]"
+
+    jsonWithNestedArray
+      .through(filter.unsafeRaw(path))
+      .parEvalMapUnbounded(_.compile.toList)
+      .compile
+      .toList
+      .map(
+        expect.same(
+          List(
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("1"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("2"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.EndArray,
+              Token.EndObject
+            )
+          ),
+          _
+        ))
+
+  }
+
+  test("array 0 based ranges (with nested array)") {
+    val path = jsonpath"$$.a[:2]"
+
+    jsonWithNestedArray
+      .through(filter.unsafeRaw(path))
+      .parEvalMapUnbounded(_.compile.toList)
+      .compile
+      .toList
+      .map(
+        expect.same(
+          List(
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("0"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("1"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("2"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.EndArray,
+              Token.EndObject
+            )
+          ),
+          _
+        ))
+
+  }
+
+  test("array open ended ranges (with nested array)") {
+    val path = jsonpath"$$.a[2:]"
+
+    jsonWithNestedArray
+      .through(filter.unsafeRaw(path))
+      .parEvalMapUnbounded(_.compile.toList)
+      .compile
+      .toList
+      .map(
+        expect.same(
+          List(
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("2"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("3"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.NumberValue("3"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("4"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.NumberValue("3"),
+              Token.NumberValue("4"),
+              Token.EndArray,
+              Token.EndObject
+            )
+          ),
+          _
+        ))
+
+  }
+
   test("all array elements") {
     val path = jsonpath"$$.a[*]"
 
@@ -109,6 +267,83 @@ object JsonPathSpec extends SimpleIOSuite {
             List(Token.StartObject, Token.Key("idx"), Token.NumberValue("2"), Token.EndObject),
             List(Token.StartObject, Token.Key("idx"), Token.NumberValue("3"), Token.EndObject),
             List(Token.StartObject, Token.Key("idx"), Token.NumberValue("4"), Token.EndObject)
+          ),
+          _
+        ))
+
+  }
+
+  test("all array elements (with nested array)") {
+    val path = jsonpath"$$.a[*]"
+
+    jsonWithNestedArray
+      .through(filter.unsafeRaw(path))
+      .parEvalMapUnbounded(_.compile.toList)
+      .compile
+      .toList
+      .map(
+        expect.same(
+          List(
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("0"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("1"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("2"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("3"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.NumberValue("3"),
+              Token.EndArray,
+              Token.EndObject
+            ),
+            List(
+              Token.StartObject,
+              Token.Key("idx"),
+              Token.NumberValue("4"),
+              Token.Key("accumulated"),
+              Token.StartArray,
+              Token.NumberValue("0"),
+              Token.NumberValue("1"),
+              Token.NumberValue("2"),
+              Token.NumberValue("3"),
+              Token.NumberValue("4"),
+              Token.EndArray,
+              Token.EndObject
+            )
           ),
           _
         ))
