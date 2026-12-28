@@ -28,7 +28,7 @@ val shapeless3Version = "3.6.0"
 val scalaJavaTimeVersion = "2.11.0"
 val diffsonVersion = "4.7.1"
 val literallyVersion = "1.2.0"
-val weaverVersion = "0.13.1"
+val weaverVersion = "0.13.2"
 
 ThisBuild / tlBaseVersion := "1.15"
 
